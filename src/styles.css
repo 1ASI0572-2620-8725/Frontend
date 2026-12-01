@@ -671,3 +671,35 @@ input, select, textarea { font-family: inherit; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-thumb { background: var(--fs-border-strong); border-radius: 999px; border: 3px solid var(--fs-bg); }
 *::-webkit-scrollbar-track { background: transparent; }
+
+/* =============================================
+   US16 — INTERFAZ PARA TABLETS DE COCINA Y ALMACÉN
+   ============================================= */
+
+/* Contraste WCAG AA (4.5:1) para textos e insignias. Los valores anteriores
+   quedaban entre 3.1:1 y 4.0:1 sobre sus fondos. */
+:root {
+  --fs-primary:      #157a43;  /* 5.4:1 con texto blanco (antes 4.0:1) */
+  --fs-primary-dark: #10603a;
+  --fs-text-muted:   #5c7067;  /* 5.3:1 sobre blanco (antes 3.3:1) */
+  --fs-success:      #15803d;  /* 4.8:1 sobre su fondo (antes 3.2:1) */
+  --fs-warning:      #b45309;  /* 4.8:1 sobre su fondo (antes 3.1:1) */
+  --fs-danger:       #b91c1c;  /* 5.9:1 sobre su fondo (antes 4.4:1) */
+}
+
+/* Las insignias de estado llevan texto además del color. */
+.badge { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Áreas táctiles de al menos 48 px en pantallas táctiles y tablets. */
+@media (pointer: coarse), (max-width: 1024px) {
+  .btn, .btn-sm { min-height: 48px; padding-inline: 16px; }
+  .icon-btn { min-width: 48px; min-height: 48px; }
+  .input-field, .select-field > select { min-height: 48px; }
+  .detail-actions .btn { min-height: 48px; }
+}
+
+/* Textos largos: se ajustan en vez de desbordar o tapar el semáforo y los botones. */
+.card h3, .card h4, .alert-card__title, .alert-card__msg { overflow-wrap: anywhere; }
+
+/* Foco visible para navegación con teclado. */
+:focus-visible { outline: 2px solid var(--fs-primary); outline-offset: 2px; }
