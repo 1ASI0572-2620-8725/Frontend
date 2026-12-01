@@ -113,6 +113,12 @@
           <span class="sensor-val">{{ fmt(sensorData()?.humidity ?? null, 0) }} %</span>
           <span class="sdot" [ngClass]="'sdot--' + humidityStatus()"></span>
         </li>
+        <li class="sensor-row">
+          <span class="sensor-ico"><span class="fs-icon">air</span></span>
+          <span class="sensor-name">{{ 'home.sensor.ethylene' | translate }}</span>
+          <span class="sensor-val">{{ fmt(sensorData()?.ethyleneLevel ?? null, 2) }} ppm</span>
+          <span class="sdot" [ngClass]="'sdot--' + ethyleneStatus()"></span>
+        </li>
       </ul>
     </div>
 

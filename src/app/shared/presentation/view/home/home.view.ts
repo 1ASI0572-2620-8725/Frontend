@@ -44,6 +44,12 @@ export class HomeView implements OnInit {
 
     tempStatus = computed(() => this.classifyLinear(this.sensorData()?.temperature ?? null, 6, 8));
     humidityStatus = computed(() => this.classifyHumidity(this.sensorData()?.humidity ?? null));
+    /** El umbral de etileno depende de la categoría: se usa la clasificación del Edge. */
+    ethyleneStatus = computed<SensorStatus>(() => {
+        const d = this.sensorData();
+        if (d?.ethyleneLevel === null || d?.ethyleneLevel === undefined) return 'off';
+        return d.status === 'RED' ? 'crit' : d.status === 'YELLOW' ? 'warn' : 'ok';
+    });
 
     ngOnInit(): void {
         const user = this.accountStore.getCurrentUser();
