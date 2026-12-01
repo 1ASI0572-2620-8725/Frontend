@@ -23,8 +23,8 @@
   flex-wrap: wrap;
 }
 .badge { text-transform: capitalize; }
-.source-badge { text-transform: none; letter-spacing: 0; }
-.source-badge .fs-icon { font-size: 14px; }
+.source-badge, .origin-badge { text-transform: none; letter-spacing: 0; gap: 4px; }
+.source-badge .fs-icon, .origin-badge .fs-icon { font-size: 14px; }
 .alert-card__time { margin-left: auto; }
 
 .alert-card__title { font-size: var(--fs-font-size-md); font-weight: 600; margin-bottom: 2px; }
