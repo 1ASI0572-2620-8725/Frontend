@@ -211,8 +211,43 @@ svg.nav-icon {
   overflow-y: auto;
 }
 
-/* ---- Responsive ---- */
-@media (max-width: 768px) {
-  .sidebar { display: none; }
+/* ---- Search + menu button ---- */
+.topbar { gap: var(--fs-space-4); }
+.topbar-search { margin: 0 auto; }
+.menu-btn { display: none; }
+.sidebar-backdrop { display: none; }
+
+/* ---- Responsive (US16: tablet vertical y celular) ----
+   Antes el menú lateral desaparecía por debajo de 768 px y no había otra forma de navegar.
+   Ahora se abre como panel desde el botón de menú. */
+@media (max-width: 900px) {
+  .menu-btn { display: inline-flex; }
+  .brand-name { display: none; }
+  .sidebar {
+    position: fixed;
+    top: var(--fs-topbar-h);
+    left: 0;
+    z-index: 150;
+    height: calc(100dvh - var(--fs-topbar-h));
+    width: min(280px, 85vw);
+    transform: translateX(-100%);
+    transition: transform var(--fs-dur) var(--fs-ease);
+    box-shadow: var(--fs-shadow-lg);
+  }
+  .sidebar--open { transform: translateX(0); }
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--fs-topbar-h) 0 0 0;
+    z-index: 140;
+    background: rgba(17, 27, 23, 0.35);
+  }
+  .nav-item { min-height: 48px; }
+  .content { padding: var(--fs-space-5); }
+}
+
+@media (max-width: 640px) {
+  .topbar { padding: 0 var(--fs-space-3); gap: var(--fs-space-2); }
+  .logout-label { display: none; }
   .content { padding: var(--fs-space-4); }
 }
