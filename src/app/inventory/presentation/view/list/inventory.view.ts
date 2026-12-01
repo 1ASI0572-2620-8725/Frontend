@@ -1,7 +1,7 @@
 import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { NgFor, NgIf, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
@@ -10,11 +10,23 @@ import { ProductResponse } from '../../../infrastructure/inventory-response';
 import { Product } from '../../../domain/product.model';
 import { environment } from '../../../../../environments/environment';
 import { MonitoringApi } from '../../../../monitoring/infrastructure/monitoring-api';
+import { AlertsApi } from '../../../../alerts/infrastructure/alerts-api';
+import { Alert } from '../../../../alerts/domain/alert.model';
+import { normalize } from '../../../../shared/presentation/components/global-search/global-search.component';
+
+/** Días desde los que un producto se marca como "Próximo a vencer" (validación, problema 2). */
+export const SOON_DAYS = 3;
+
+export type ExpiryFilter = 'all' | 'expired' | 'soon3' | 'soon7' | 'none';
+export type SortKey = 'expiry' | 'name' | 'quantity';
+
+/** Etiqueta visible de vencimiento: texto + color + ícono (no depende solo del color). */
+export interface ExpiryBadge { key: string; cls: string; icon: string; }
 
 @Component({
     selector: 'fs-inventory',
     standalone: true,
-    imports: [NgFor, NgIf, FormsModule, CommonModule, TranslateModule],
+    imports: [NgFor, NgIf, FormsModule, CommonModule, TranslateModule, RouterLink],
     templateUrl: './inventory-list.html',
     styleUrls: ['./inventory.css']
 })
@@ -29,6 +41,19 @@ export class FoodInventoryView implements OnInit {
 
     selectedState = 'All';
     selectedCategory = 'All';
+    selectedExpiry: ExpiryFilter = 'all';
+    sortBy: SortKey = 'expiry';
+
+    /** Alertas activas, para el indicador de cada producto (validación, problema 3). */
+    private activeAlerts: Alert[] = [];
+
+    /** Claves i18n de las condiciones (antes se mostraba el texto interno en inglés). */
+    private static readonly STATE_KEYS: Record<string, string> = {
+        'In good condition': 'inventory.states.good',
+        'Regular condition': 'inventory.states.regular',
+        'Bad condition': 'inventory.states.bad',
+        'No sensor data': 'inventory.states.noData',
+    };
 
     loading = true;
     readonly skeletons = [0, 1, 2, 3, 4, 5];
@@ -45,10 +70,23 @@ export class FoodInventoryView implements OnInit {
         private inventoryApi: InventoryApi,
         private router: Router,
         private http: HttpClient,
-        private monitoringApi: MonitoringApi
+        private monitoringApi: MonitoringApi,
+        private alertsApi: AlertsApi,
+        private route: ActivatedRoute
     ) {}
 
     ngOnInit() {
+        // US39: la búsqueda global abre el inventario con ?q=<producto>.
+        this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+            const q = params.get('q');
+            if (q !== null) { this.searchTerm = q; this.filterProducts(); }
+        });
+        this.alertsApi.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: (alerts) => {
+                this.activeAlerts = (alerts ?? []).filter(a => (a.state ?? '').toLowerCase() === 'active');
+            },
+            error: () => { this.activeAlerts = []; }
+        });
         // La frescura ya viene clasificada por el Edge en la última lectura; aquí solo la mostramos.
         this.loadLatestThenProducts();
     }
@@ -77,7 +115,7 @@ export class FoodInventoryView implements OnInit {
                     createdAt: p.createdAt
                 }));
                 this.rebuildCategories();
-                this.filteredProducts = [...this.products];
+                this.filterProducts();
                 this.loading = false;
             },
             error: () => {
@@ -149,14 +187,87 @@ export class FoodInventoryView implements OnInit {
         return Math.abs(this.daysToExpiry(p.expirationDate) ?? 0);
     }
 
+    /** US14: los filtros se combinan; cada uno se puede quitar sin perder los demás. */
     filterProducts() {
-        const term = this.searchTerm.trim().toLowerCase();
-        this.filteredProducts = this.products.filter((p) => {
-            const stateMatch = this.selectedState === 'All' || p.state === this.selectedState;
-            const categoryMatch = this.selectedCategory === 'All' || p.category === this.selectedCategory;
-            const searchMatch = !term || p.name.toLowerCase().includes(term);
-            return stateMatch && categoryMatch && searchMatch;
-        });
+        const term = normalize(this.searchTerm);
+        this.filteredProducts = this.products
+            .filter((p) => {
+                const stateMatch = this.selectedState === 'All' || p.state === this.selectedState;
+                const categoryMatch = this.selectedCategory === 'All' || p.category === this.selectedCategory;
+                const searchMatch = !term || normalize(p.name).includes(term);
+                return stateMatch && categoryMatch && searchMatch && this.matchesExpiry(p);
+            })
+            .sort((a, b) => this.compare(a, b));
+    }
+
+    private matchesExpiry(p: Product): boolean {
+        const days = this.daysToExpiry(p.expirationDate);
+        switch (this.selectedExpiry) {
+            case 'expired': return days !== null && days < 0;
+            case 'soon3':   return days !== null && days >= 0 && days <= SOON_DAYS;
+            case 'soon7':   return days !== null && days >= 0 && days <= 7;
+            case 'none':    return days === null;
+            default:        return true;
+        }
+    }
+
+    /** Orden por vencimiento (problema 2): primero lo que vence antes; sin fecha, al final. */
+    private compare(a: Product, b: Product): number {
+        if (this.sortBy === 'name') return a.name.localeCompare(b.name);
+        if (this.sortBy === 'quantity') return (b.quantity ?? 0) - (a.quantity ?? 0);
+        const da = this.daysToExpiry(a.expirationDate);
+        const db = this.daysToExpiry(b.expirationDate);
+        if (da === null && db === null) return a.name.localeCompare(b.name);
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+    }
+
+    get hasActiveFilters(): boolean {
+        return !!this.searchTerm.trim() || this.selectedState !== 'All'
+            || this.selectedCategory !== 'All' || this.selectedExpiry !== 'all';
+    }
+
+    clearFilters(): void {
+        this.searchTerm = '';
+        this.selectedState = 'All';
+        this.selectedCategory = 'All';
+        this.selectedExpiry = 'all';
+        this.filterProducts();
+    }
+
+    stateKey(state?: string): string {
+        return FoodInventoryView.STATE_KEYS[state ?? ''] ?? 'inventory.details.notSpecified';
+    }
+
+    stateBadge(state?: string): string {
+        switch (state) {
+            case 'In good condition': return 'badge-success';
+            case 'Regular condition': return 'badge-warning';
+            case 'Bad condition':     return 'badge-danger';
+            default:                  return 'badge-neutral';
+        }
+    }
+
+    /** Etiqueta "Vencido", "Vence hoy" o "Próximo a vencer"; null si no requiere atención. */
+    expiryBadge(p: Product): ExpiryBadge | null {
+        const days = this.daysToExpiry(p.expirationDate);
+        if (days === null) return null;
+        if (days < 0)  return { key: 'inventory.badges.expired', cls: 'badge-danger', icon: 'event_busy' };
+        if (days === 0) return { key: 'inventory.badges.today', cls: 'badge-danger', icon: 'schedule' };
+        if (days <= SOON_DAYS) return { key: 'inventory.badges.soon', cls: 'badge-warning', icon: 'hourglass_bottom' };
+        return null;
+    }
+
+    /**
+     * Alertas activas relacionadas con el producto (problema 3). El API no guarda el id del
+     * producto en la alerta, así que se relacionan por el nombre del producto en el título o el mensaje.
+     */
+    alertCount(p: Product): number {
+        const name = normalize(p.name);
+        if (!name) return 0;
+        return this.activeAlerts.filter(a =>
+            normalize(a.title).includes(name) || normalize(a.message).includes(name)).length;
     }
 
     trackByProductId(index: number, item: { id: string | number }) {

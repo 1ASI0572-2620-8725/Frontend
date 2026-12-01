@@ -1,0 +1,27 @@
+<div class="ob-backdrop" *ngIf="guide.open()">
+  <div class="ob-panel card" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+    <div class="ob-top">
+      <span class="ob-count">{{ 'onboarding.stepOf' | translate:{ n: guide.step() + 1, total: guide.steps.length } }}</span>
+      <button class="ob-skip btn btn-ghost btn-sm" type="button" (click)="guide.finish()">
+        {{ 'onboarding.skip' | translate }}
+      </button>
+    </div>
+
+    <span class="ob-icon"><span class="fs-icon fs-icon--xl">{{ icon }}</span></span>
+    <h2 id="ob-title" class="ob-title">{{ ('onboarding.steps.' + current + '.title') | translate }}</h2>
+    <p class="ob-text">{{ ('onboarding.steps.' + current + '.text') | translate }}</p>
+
+    <div class="ob-dots" aria-hidden="true">
+      <span *ngFor="let s of guide.steps; let i = index" class="ob-dot" [class.on]="i === guide.step()"></span>
+    </div>
+
+    <div class="ob-actions">
+      <button class="btn btn-ghost" type="button" (click)="guide.back()" [disabled]="guide.step() === 0">
+        {{ 'onboarding.back' | translate }}
+      </button>
+      <button class="btn btn-primary" type="button" (click)="guide.next()">
+        {{ (isLast ? 'onboarding.finish' : 'onboarding.next') | translate }}
+      </button>
+    </div>
+  </div>
+</div>

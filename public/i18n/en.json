@@ -1,7 +1,7 @@
 {
   "home": {
     "heroTitle": "Hi {{name}}, welcome to FreshSense",
-    "subtitle": "Here is the freshness overview for your inventory",
+    "subtitle": "This is the freshness summary of your inventory and cold rooms",
     "freshness": "General Freshness Level",
     "foodAlt": "Food",
     "na": "N/A",
@@ -21,7 +21,8 @@
       "ok": "Normal",
       "warn": "Warning",
       "crit": "Critical",
-      "off": "No data"
+      "off": "No data",
+      "ethylene": "Ethylene"
     },
     "alerts": {
       "recent": "Recent Alerts",
@@ -41,7 +42,8 @@
     "logout": "Logout",
     "language": "Language",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "menu": "Menu"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -205,6 +207,11 @@
         "recipes.new": "New recipes",
         "achievements.unlocked": "Achievements unlocked"
       }
+    },
+    "guide": {
+      "title": "User guide",
+      "text": "Open the first-login guide again about monitoring, alerts and inventory.",
+      "cta": "View the guide again"
     }
   },
   "achievements": {
@@ -229,7 +236,7 @@
   },
   "alerts": {
     "title": "Alerts",
-    "subtitle": "Temperature and humidity alerts from your sensors",
+    "subtitle": "Inventory alerts (products about to expire) and environmental alerts from your sensors (temperature, humidity and ethylene)",
     "searchPlaceholder": "Search alerts…",
     "results": "{{count}} alerts",
     "filters": {
@@ -248,7 +255,8 @@
       "source": "Source",
       "severity": "Severity",
       "status": "Status",
-      "createdAt": "Last seen"
+      "createdAt": "Last seen",
+      "origin": "Origin"
     },
     "actions": {
       "mute": "Mute",
@@ -259,6 +267,20 @@
     "empty": {
       "title": "No alerts found",
       "hint": "Try changing the status, severity filter or your search."
+    },
+    "severity": {
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Info"
+    },
+    "origin": {
+      "sensor": "Sensor",
+      "inventory": "Inventory"
+    },
+    "stateLabel": {
+      "active": "Active",
+      "muted": "Muted",
+      "resolved": "Resolved"
     }
   },
   "billing": {
@@ -298,7 +320,7 @@
   },
   "inventory": {
     "title": "Food Inventory",
-    "subtitle": "Manage the products stored in your fridge",
+    "subtitle": "Manage the supplies and goods stored in your cold rooms",
     "searchPlaceholder": "Search products…",
     "results": "{{count}} products",
     "add": {
@@ -364,7 +386,39 @@
       "empty": "We could not find that food in the catalog.",
       "addManually": "Add it manually",
       "pickedHint": "Loaded from catalog: {{name}}. Adjust the quantity and save."
-    }
+    },
+    "states": {
+      "good": "Good condition",
+      "regular": "Regular condition",
+      "bad": "Bad condition",
+      "noData": "No sensor data"
+    },
+    "expiryFilter": {
+      "label": "Expiry",
+      "all": "All",
+      "expired": "Expired",
+      "soon3": "Expire in 3 days or less",
+      "soon7": "Expire in 7 days or less",
+      "none": "No date"
+    },
+    "sort": {
+      "label": "Sort by",
+      "expiry": "Closest expiry",
+      "name": "Name",
+      "quantity": "Highest quantity"
+    },
+    "clearFilters": "Clear filters",
+    "noMatches": {
+      "title": "No product matches the filters",
+      "hint": "Remove a filter or change the search to see more products."
+    },
+    "badges": {
+      "expired": "Expired",
+      "today": "Expires today",
+      "soon": "Expiring soon"
+    },
+    "alertsCount": "{{count}} alert(s)",
+    "viewAlerts": "View alerts"
   },
   "reports": {
     "title": "Reports",
@@ -395,6 +449,13 @@
       "add": "Added",
       "exportCsv": "Export CSV",
       "categoryPlaceholder": "Fruit, Meat, Dairy…"
+    },
+    "topDiscarded": {
+      "title": "Most discarded products",
+      "subtitle": "Sorted by discarded quantity, to review purchases and storage",
+      "units": "{{n}} u. discarded",
+      "times": "{{n}} time(s)",
+      "empty": "No discards recorded yet."
     }
   },
   "recipes": {
@@ -435,20 +496,24 @@
     "temperature": "Temperature",
     "humidity": "Humidity",
     "title": "Food Monitoring",
-    "subtitle": "Real-time temperature and humidity readings",
+    "subtitle": "Real-time temperature, humidity and ethylene readings",
     "status": {
       "healthy": "All sensors healthy",
-      "offline": "Sensors offline"
+      "offline": "Sensors offline",
+      "warn": "Some readings are outside the recommended range",
+      "crit": "Some readings are critical"
     },
     "lastSync": "Last sync {{minutes}} min ago",
     "kpi": {
       "avgHumidity": "Avg Humidity",
       "avgTemp": "Avg Temperature",
-      "status": "System Status"
+      "status": "System Status",
+      "ethylene": "Ethylene"
     },
     "card": {
       "healthyRange": "Healthy range",
-      "updated": "Updated"
+      "updated": "Updated",
+      "edgeThreshold": "Threshold by category ({{category}}), evaluated by the Edge"
     },
     "history": {
       "title": "History",
@@ -467,7 +532,9 @@
       "freshness": "Freshness",
       "category": "Category",
       "recordedAt": "Recorded at"
-    }
+    },
+    "ethylene": "Ethylene",
+    "device": "Sensor"
   },
   "common": {
     "save": "Save",
@@ -505,6 +572,48 @@
       "empty": "No notifications.",
       "markRead": "Mark as read",
       "markAllRead": "Mark all as read"
+    }
+  },
+  "search": {
+    "aria": "Search FreshSense",
+    "placeholder": "Search supplies, recipes or alerts…",
+    "minChars": "Type at least {{n}} characters",
+    "empty": "No results for “{{q}}” in your account",
+    "groups": {
+      "products": "Inventory",
+      "recipes": "Recipes",
+      "alerts": "Alerts"
+    },
+    "qty": "{{n}} u.",
+    "expires": "expires"
+  },
+  "onboarding": {
+    "stepOf": "Step {{n}} of {{total}}",
+    "skip": "Skip guide",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Start using FreshSense",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to FreshSense",
+        "text": "This one-minute guide shows you how to read the status of your cold rooms, handle an alert and keep your inventory up to date. You can open it again from Settings."
+      },
+      "monitoring": {
+        "title": "Check your cold rooms",
+        "text": "Monitoring shows the temperature, humidity and ethylene sent by each sensor, with its status in text and color: Normal, Warning or Critical. Each reading shows which sensor sent it."
+      },
+      "alerts": {
+        "title": "Handle alerts",
+        "text": "Alerts lists sensor warnings (cold, humidity or ethylene) and inventory warnings (products about to expire). Open the details, resolve an alert once handled, or mute it if it is under control."
+      },
+      "inventory": {
+        "title": "Keep your inventory up to date",
+        "text": "In Inventory, filter by category or expiry to use first what expires first. Open a product to record what is consumed or discarded, so stock and reports stay accurate."
+      },
+      "search": {
+        "title": "Find everything fast",
+        "text": "Use the search bar at the top to find a supply, a recipe or an alert from any screen."
+      }
     }
   }
 }

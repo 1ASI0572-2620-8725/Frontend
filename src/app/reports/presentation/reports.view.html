@@ -28,7 +28,7 @@
     </article>
     <article class="card stat-card">
       <div class="stat__label">{{ 'reports.kpi.improvement' | translate }}</div>
-      <div class="stat__value pos">+{{ improvementPct }}%</div>
+      <div class="stat__value" [class.pos]="improvementPct >= 0" [class.neg]="improvementPct < 0">{{ improvementPct >= 0 ? '+' : '' }}{{ improvementPct }}%</div>
       <small class="muted">{{ 'reports.mtd' | translate }}</small>
     </article>
   </div>
@@ -76,6 +76,32 @@
       </ng-template>
     </article>
   </div>
+
+  <!-- TOP DESCARTADOS (validación, problema 4) -->
+  <article class="card top-discarded">
+    <h3 class="card-title">{{ 'reports.topDiscarded.title' | translate }}</h3>
+    <p class="muted text-sm">{{ 'reports.topDiscarded.subtitle' | translate }}</p>
+    <ol class="rank" *ngIf="topDiscarded.length; else noDiscards">
+      <li class="rank__row" *ngFor="let d of topDiscarded; let i = index">
+        <span class="rank__pos">{{ i + 1 }}</span>
+        <div class="rank__body">
+          <div class="rank__head">
+            <strong class="rank__name">{{ d.name }}</strong>
+            <span class="muted text-sm">{{ d.category }}</span>
+            <span class="rank__qty">{{ 'reports.topDiscarded.units' | translate:{ n: d.quantity } }}
+              · {{ 'reports.topDiscarded.times' | translate:{ n: d.times } }}</span>
+          </div>
+          <div class="rank__track"><div class="rank__fill" [style.width.%]="(d.quantity / maxDiscarded) * 100"></div></div>
+        </div>
+      </li>
+    </ol>
+    <ng-template #noDiscards>
+      <div class="empty-state">
+        <span class="empty-state__icon"><span class="fs-icon">delete_sweep</span></span>
+        <p>{{ 'reports.topDiscarded.empty' | translate }}</p>
+      </div>
+    </ng-template>
+  </article>
 
   <!-- HISTORY -->
   <article class="card">

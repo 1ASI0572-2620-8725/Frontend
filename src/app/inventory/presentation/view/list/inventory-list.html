@@ -31,7 +31,7 @@
       <div class="select-field filter-select">
         <select [(ngModel)]="selectedState" (ngModelChange)="filterProducts()">
           <option value="All">{{ 'inventory.allStates' | translate }}</option>
-          <option *ngFor="let state of states.slice(1)" [value]="state">{{ state }}</option>
+          <option *ngFor="let state of states.slice(1)" [value]="state">{{ stateKey(state) | translate }}</option>
         </select>
       </div>
     </div>
@@ -45,7 +45,40 @@
         </select>
       </div>
     </div>
+
+    <div class="filter-control">
+      <span class="filter-control__label">{{ 'inventory.expiryFilter.label' | translate }}</span>
+      <div class="select-field filter-select">
+        <select [(ngModel)]="selectedExpiry" (ngModelChange)="filterProducts()">
+          <option value="all">{{ 'inventory.expiryFilter.all' | translate }}</option>
+          <option value="expired">{{ 'inventory.expiryFilter.expired' | translate }}</option>
+          <option value="soon3">{{ 'inventory.expiryFilter.soon3' | translate }}</option>
+          <option value="soon7">{{ 'inventory.expiryFilter.soon7' | translate }}</option>
+          <option value="none">{{ 'inventory.expiryFilter.none' | translate }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-control">
+      <span class="filter-control__label">{{ 'inventory.sort.label' | translate }}</span>
+      <div class="select-field filter-select">
+        <select [(ngModel)]="sortBy" (ngModelChange)="filterProducts()">
+          <option value="expiry">{{ 'inventory.sort.expiry' | translate }}</option>
+          <option value="name">{{ 'inventory.sort.name' | translate }}</option>
+          <option value="quantity">{{ 'inventory.sort.quantity' | translate }}</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-ghost clear-btn" type="button" *ngIf="hasActiveFilters" (click)="clearFilters()">
+      <span class="fs-icon fs-icon--sm">filter_alt_off</span>
+      {{ 'inventory.clearFilters' | translate }}
+    </button>
   </div>
+
+  <p class="results-count muted text-sm" *ngIf="!loading && products.length">
+    {{ 'inventory.results' | translate:{ count: filteredProducts.length } }}
+  </p>
 
   <!-- SKELETON -->
   <div class="product-grid" *ngIf="loading">
@@ -75,6 +108,15 @@
           <div class="product-meta">
             <h4 class="product-name">{{ p.name }}</h4>
             <p class="product-cat">{{ p.category || ('inventory.uncategorized' | translate) }}</p>
+            <div class="product-tags" *ngIf="expiryBadge(p) || alertCount(p)">
+              <span class="badge" *ngIf="expiryBadge(p) as b" [ngClass]="b.cls">
+                <span class="fs-icon fs-icon--sm">{{ b.icon }}</span>{{ b.key | translate }}
+              </span>
+              <a class="badge badge-danger alert-link" *ngIf="alertCount(p) as n"
+                 [routerLink]="['/alerts']" [queryParams]="{ q: p.name }" (click)="$event.stopPropagation()">
+                <span class="fs-icon fs-icon--sm">warning</span>{{ 'inventory.alertsCount' | translate:{ count: n } }}
+              </a>
+            </div>
           </div>
           <span class="product-qty">{{ p.quantity ?? 0 }}</span>
           <span class="fs-icon toggle-icon" [class.toggle-icon--open]="selectedProduct?.id === p.id">expand_more</span>
@@ -87,7 +129,7 @@
           </div>
           <div class="detail-row">
             <span class="detail-label">{{ 'inventory.details.state' | translate }}</span>
-            <span class="detail-val">{{ p.state || ('inventory.details.notSpecified' | translate) }}</span>
+            <span class="detail-val"><span class="badge" [ngClass]="stateBadge(p.state)">{{ stateKey(p.state) | translate }}</span></span>
           </div>
           <div class="detail-row">
             <span class="detail-label">{{ 'inventory.details.expiration' | translate }}</span>
@@ -101,6 +143,10 @@
             <span class="detail-val">{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
           </div>
           <div class="detail-actions">
+            <a class="btn btn-ghost btn-sm" [routerLink]="['/alerts']" [queryParams]="{ q: p.name }">
+              <span class="fs-icon fs-icon--sm">warning</span>
+              {{ 'inventory.viewAlerts' | translate }}
+            </a>
             <button class="btn btn-outline btn-sm" (click)="logAction(p, 'consume')">
               <span class="fs-icon fs-icon--sm">restaurant</span>
               {{ 'reports.history.consume' | translate }}
@@ -118,10 +164,25 @@
     </div>
 
     <ng-template #empty>
+      <!-- US14, escenario 3: con filtros sin coincidencias se muestra un resultado vacío, no el inventario completo -->
+      <div class="card" *ngIf="products.length; else noProducts">
+        <div class="empty-state">
+          <span class="empty-state__icon"><span class="fs-icon">search_off</span></span>
+          <h3>{{ 'inventory.noMatches.title' | translate }}</h3>
+          <p>{{ 'inventory.noMatches.hint' | translate }}</p>
+          <button class="btn btn-outline" type="button" (click)="clearFilters()">
+            <span class="fs-icon fs-icon--sm">filter_alt_off</span>
+            {{ 'inventory.clearFilters' | translate }}
+          </button>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template #noProducts>
       <div class="card">
         <div class="empty-state">
           <span class="empty-state__icon"><span class="fs-icon">inventory_2</span></span>
-          <p>{{ 'inventory.empty' | translate }}</p>
+          <p>{{ 'inventory.empty.hint' | translate }}</p>
           <button class="btn btn-primary" (click)="onAddProduct()">
             <span class="fs-icon fs-icon--sm">add</span>
             {{ 'inventory.add.cta' | translate }}

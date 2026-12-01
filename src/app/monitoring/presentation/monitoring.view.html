@@ -20,8 +20,15 @@
     <div class="status-bar__main">
       <span class="status-dot" [attr.data-status]="overallStatus()"></span>
       <div>
-        <strong>{{ (overallStatus()==='ok' ? 'monitoring.status.healthy' : 'monitoring.status.offline') | translate }}</strong>
+        <!-- Antes cualquier advertencia se mostraba como "Sensores sin conexión" aunque llegaran lecturas -->
+        <strong>{{ (noData() ? 'monitoring.status.offline'
+                    : overallStatus()==='ok' ? 'monitoring.status.healthy'
+                    : overallStatus()==='warn' ? 'monitoring.status.warn' : 'monitoring.status.crit') | translate }}</strong>
         <p class="muted text-sm" *ngIf="!noData()">{{ 'monitoring.lastSync' | translate:{ minutes: lastSyncMinutes } }}</p>
+        <p class="device-tag" *ngIf="deviceName() as dn">
+          <span class="fs-icon fs-icon--sm">sensors</span>
+          {{ 'monitoring.device' | translate }}: <strong>{{ dn }}</strong>
+        </p>
       </div>
     </div>
     <div class="status-bar__kpis" *ngIf="!noData()">
@@ -32,6 +39,10 @@
       <div class="stat">
         <span class="stat__label">{{ 'monitoring.kpi.avgHumidity' | translate }}</span>
         <span class="stat__value">{{ avgHumidity() }}<small>%</small></span>
+      </div>
+      <div class="stat" *ngIf="avgEthylene() !== null">
+        <span class="stat__label">{{ 'monitoring.kpi.ethylene' | translate }}</span>
+        <span class="stat__value">{{ avgEthylene() }}<small> ppm</small></span>
       </div>
     </div>
   </div>
@@ -54,8 +65,9 @@
       <header class="metric-card__head">
         <span class="metric-card__icon"><span class="fs-icon">{{ m.icon }}</span></span>
         <div class="metric-card__title">
-          <h3>{{ (m.id==='temp' ? 'monitoring.temperature' : 'monitoring.humidity') | translate }}</h3>
-          <span class="muted text-xs">{{ 'monitoring.card.healthyRange' | translate }}: {{ m.rangeLabel }}</span>
+          <h3>{{ metricTitle(m.id) | translate }}</h3>
+          <span class="muted text-xs" *ngIf="m.id !== 'eth'">{{ 'monitoring.card.healthyRange' | translate }}: {{ m.rangeLabel }}</span>
+          <span class="muted text-xs" *ngIf="m.id === 'eth'">{{ 'monitoring.card.edgeThreshold' | translate:{ category: m.rangeLabel || '—' } }}</span>
         </div>
         <span class="badge" [ngClass]="{
           'badge-success': m.status==='ok',
@@ -122,6 +134,8 @@
       <dl class="reading-detail">
         <div><dt>{{ 'monitoring.temperature' | translate }}</dt><dd>{{ r.temperature }} °C</dd></div>
         <div><dt>{{ 'monitoring.humidity' | translate }}</dt><dd>{{ r.humidity }} %</dd></div>
+        <div *ngIf="r.ethyleneLevel !== null && r.ethyleneLevel !== undefined"><dt>{{ 'monitoring.ethylene' | translate }}</dt><dd>{{ r.ethyleneLevel }} ppm</dd></div>
+        <div *ngIf="deviceName() as dn"><dt>{{ 'monitoring.device' | translate }}</dt><dd>{{ dn }}<span class="muted" *ngIf="dn !== r.deviceId"> ({{ r.deviceId }})</span></dd></div>
         <div><dt>{{ 'monitoring.detail.freshness' | translate }}</dt>
           <dd><span class="badge" [ngClass]="{
               'badge-success': r.status==='GREEN',

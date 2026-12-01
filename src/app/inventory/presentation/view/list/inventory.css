@@ -45,10 +45,21 @@
   font-size: var(--fs-font-size-base);
   font-weight: 600;
   color: var(--fs-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* US16: los nombres largos bajan de línea en vez de cortarse o tapar la cantidad */
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
+
+.product-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.product-tags .badge { gap: 4px; }
+.product-tags .fs-icon--sm { font-size: 15px; }
+.alert-link { text-decoration: none; }
+.alert-link:hover { filter: brightness(0.95); }
+
+.product-qty, .toggle-icon { flex-shrink: 0; }
+
+.clear-btn { align-self: flex-end; }
+.results-count { margin: 0 0 var(--fs-space-3); }
 .product-cat { font-size: var(--fs-font-size-xs); color: var(--fs-text-muted); margin-top: 2px; }
 
 .product-qty {

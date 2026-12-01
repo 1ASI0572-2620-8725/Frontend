@@ -6,6 +6,7 @@ import { AccountStore } from '../../../application/accounts.store';
 import { ToastService } from '../../../../shared/application/toast.service';
 import { NotificationsApi } from '../../../../notifications/infrastructure/notifications-api';
 import { LanguageService } from '../../../../core/i18n/language.service';
+import { OnboardingService } from '../../../../shared/application/onboarding.service';
 
 const PREFS_KEY = 'fs.prefs';
 
@@ -37,6 +38,10 @@ export class SettingsView {
     private readonly translate = inject(TranslateService);
     private readonly notificationsApi = inject(NotificationsApi);
     private readonly languageService = inject(LanguageService);
+    private readonly onboarding = inject(OnboardingService);
+
+    /** US15, escenario 2: la guía se vuelve a abrir desde el primer paso. */
+    openGuide(): void { this.onboarding.start(); }
 
     // Cambio de contraseña
     pwCurrent = '';

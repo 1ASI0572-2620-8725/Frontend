@@ -150,3 +150,17 @@
 .reading-detail > div:first-child { border-top: none; }
 .reading-detail dt { color: var(--fs-text-muted); font-size: var(--fs-font-size-sm); }
 .reading-detail dd { font-weight: 600; }
+
+/* Validación (problema 6): sensor que envió la lectura */
+.device-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: var(--fs-radius-pill);
+  background: var(--fs-primary-light);
+  color: var(--fs-primary-dark);
+  font-size: var(--fs-font-size-sm);
+}
+.device-tag .fs-icon { font-size: 16px; }

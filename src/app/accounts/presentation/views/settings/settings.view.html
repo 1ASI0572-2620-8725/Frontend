@@ -105,6 +105,17 @@
                 </div>
             </section>
 
+            <!-- US15: volver a ver la guía de uso -->
+            <section *ngIf="isActive('preferences')" class="card guide-card">
+                <h3>{{ 'settings.guide.title' | translate }}</h3>
+                <p class="muted">{{ 'settings.guide.text' | translate }}</p>
+                <div class="row">
+                    <button class="btn btn-outline" type="button" (click)="openGuide()">
+                        <span class="fs-icon fs-icon--sm">school</span>{{ 'settings.guide.cta' | translate }}
+                    </button>
+                </div>
+            </section>
+
             <!-- Theme -->
             <section *ngIf="isActive('theme')" class="card">
                 <h3>{{ 'settings.theme.title' | translate }}</h3>

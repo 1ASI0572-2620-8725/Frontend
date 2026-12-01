@@ -1,5 +1,6 @@
 import { Component, HostListener, OnInit, DestroyRef, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { ActivatedRoute } from '@angular/router';
 import { NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -46,9 +47,14 @@ export class RecipesView implements OnInit {
     private readonly productsUrl = `${environment.apiBaseUrl}/products`;
     private destroyRef = inject(DestroyRef);
 
+    private route = inject(ActivatedRoute);
+
     constructor(private http: HttpClient) {}
 
     ngOnInit(): void {
+        // US39: la búsqueda global abre Recetas con ?q=<título>.
+        const q = this.route.snapshot.queryParamMap.get('q');
+        if (q) this.searchTerm = q;
         this.loadRecipes();
     }
 
@@ -67,7 +73,8 @@ export class RecipesView implements OnInit {
                 this.filteredRecipes = [...this.recipes];
                 this.matchCount.clear();
                 this.buildRecommendations(products ?? []);
-                this.showAll = this.recommended.length === 0;
+                this.showAll = this.recommended.length === 0 || !!this.searchTerm;
+                if (this.searchTerm) this.filterRecipes();
                 this.loading = false;
             });
     }
