@@ -80,3 +80,22 @@
 @media (max-width: 560px) {
   .stats-row { grid-template-columns: 1fr; }
 }
+
+/* Validación (problema 4): productos más descartados */
+.top-discarded { margin-bottom: var(--fs-space-5); }
+.top-discarded .card-title { margin-bottom: 2px; }
+.rank { list-style: none; margin-top: var(--fs-space-4); display: flex; flex-direction: column; gap: var(--fs-space-3); }
+.rank__row { display: flex; align-items: center; gap: var(--fs-space-3); }
+.rank__pos {
+  width: 28px; height: 28px; flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--fs-danger-bg); color: var(--fs-danger);
+  font-weight: 700; font-size: var(--fs-font-size-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+.rank__body { flex: 1; min-width: 0; }
+.rank__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--fs-space-2); margin-bottom: 6px; }
+.rank__name { overflow-wrap: anywhere; }
+.rank__qty { margin-left: auto; font-size: var(--fs-font-size-sm); color: var(--fs-text-secondary); font-variant-numeric: tabular-nums; }
+.rank__track { height: 8px; border-radius: var(--fs-radius-pill); background: var(--fs-bg); overflow: hidden; }
+.rank__fill { height: 100%; border-radius: inherit; background: var(--fs-danger); }

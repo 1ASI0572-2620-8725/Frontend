@@ -1,0 +1,65 @@
+<div class="gs">
+  <div class="input-icon">
+    <span class="fs-icon">search</span>
+    <input
+      class="input-field gs-input"
+      type="search"
+      role="combobox"
+      aria-autocomplete="list"
+      [attr.aria-expanded]="open() && ready()"
+      aria-controls="gs-results"
+      [attr.aria-label]="'search.aria' | translate"
+      [placeholder]="'search.placeholder' | translate"
+      [value]="query()"
+      (focus)="onFocus()"
+      (input)="onInput($any($event.target).value)" />
+  </div>
+
+  <div class="gs-panel card" id="gs-results" role="listbox" *ngIf="open() && query().length > 0">
+    <p class="gs-hint" *ngIf="!ready()">{{ 'search.minChars' | translate:{ n: minChars } }}</p>
+    <p class="gs-hint" *ngIf="ready() && loading()">{{ 'common.loading' | translate }}</p>
+
+    <ng-container *ngIf="ready() && !loading()">
+      <div class="gs-empty" *ngIf="total() === 0">
+        <span class="fs-icon">search_off</span>
+        <span>{{ 'search.empty' | translate:{ q: query() } }}</span>
+      </div>
+
+      <section class="gs-group" *ngIf="productHits().length">
+        <h4 class="gs-group__title">{{ 'search.groups.products' | translate }}</h4>
+        <button class="gs-item" type="button" role="option" *ngFor="let p of productHits()" (click)="goProduct(p)">
+          <span class="fs-icon gs-item__icon">inventory_2</span>
+          <span class="gs-item__body">
+            <span class="gs-item__title">{{ p.name }}</span>
+            <span class="gs-item__meta">
+              {{ p.category || ('inventory.uncategorized' | translate) }} · {{ 'search.qty' | translate:{ n: p.quantity } }}
+              <ng-container *ngIf="p.expirationDate"> · {{ 'search.expires' | translate }} {{ p.expirationDate | date:'dd/MM/yyyy' }}</ng-container>
+            </span>
+          </span>
+        </button>
+      </section>
+
+      <section class="gs-group" *ngIf="recipeHits().length">
+        <h4 class="gs-group__title">{{ 'search.groups.recipes' | translate }}</h4>
+        <button class="gs-item" type="button" role="option" *ngFor="let r of recipeHits()" (click)="goRecipe(r)">
+          <span class="fs-icon gs-item__icon">menu_book</span>
+          <span class="gs-item__body">
+            <span class="gs-item__title">{{ r.title }}</span>
+            <span class="gs-item__meta" *ngIf="r.level || r.time">{{ r.level }}<ng-container *ngIf="r.level && r.time"> · </ng-container>{{ r.time }}</span>
+          </span>
+        </button>
+      </section>
+
+      <section class="gs-group" *ngIf="alertHits().length">
+        <h4 class="gs-group__title">{{ 'search.groups.alerts' | translate }}</h4>
+        <button class="gs-item" type="button" role="option" *ngFor="let a of alertHits()" (click)="goAlert(a)">
+          <span class="fs-icon gs-item__icon">warning</span>
+          <span class="gs-item__body">
+            <span class="gs-item__title">{{ a.title }}</span>
+            <span class="gs-item__meta">{{ a.timeAgo }}</span>
+          </span>
+        </button>
+      </section>
+    </ng-container>
+  </div>
+</div>

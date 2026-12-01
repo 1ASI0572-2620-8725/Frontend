@@ -164,3 +164,6 @@
 
 .badge.ok { background: var(--fs-success-bg); color: var(--fs-success); }
 .btn.small { padding: 4px var(--fs-space-2); font-size: var(--fs-font-size-sm); }
+
+.guide-card { margin-top: var(--fs-space-4); }
+.guide-card .row { margin-top: var(--fs-space-3); }

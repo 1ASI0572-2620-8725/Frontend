@@ -4,11 +4,12 @@ import { TranslateModule } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MonitoringApi } from '../infrastructure/monitoring-api';
 import { MonitoringReading } from '../domain/monitoring-reading.model';
+import { DevicesApi, DeviceResponse } from '../infrastructure/devices-api';
 
 type Status = 'ok' | 'warn' | 'crit';
 
 interface MetricCard {
-    id: 'temp' | 'hum';
+    id: 'temp' | 'hum' | 'eth';
     icon: string;
     title: string;
     value: number;
@@ -27,6 +28,15 @@ interface MetricCard {
 })
 export class MonitoringView implements OnInit {
     private readonly api = inject(MonitoringApi);
+    private readonly devicesApi = inject(DevicesApi);
+
+    /** Validación (problema 6): nombre del sensor que envió la lectura, tomado de /api/devices. */
+    private devices = signal<DeviceResponse[]>([]);
+    deviceName = computed(() => {
+        const id = this.latest()?.deviceId;
+        if (!id) return null;
+        return this.devices().find(d => d.deviceId === id)?.name || id;
+    });
     private readonly destroyRef = inject(DestroyRef);
 
     lastReadingDate = '—';
@@ -58,6 +68,10 @@ export class MonitoringView implements OnInit {
     readonly skeletons = [0, 1];
 
     ngOnInit(): void {
+        this.devicesApi.list().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: list => this.devices.set(list ?? []),
+            error: () => this.devices.set([]),
+        });
         this.api.getLatest().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: (data: MonitoringReading) => {
                 if (!data) { this.loading.set(false); this.noData.set(true); return; }
@@ -89,6 +103,18 @@ export class MonitoringView implements OnInit {
                         rangeLabel: '60 – 80 %',
                         trend: [data.humidity],
                     },
+                    ...(typeof data.ethyleneLevel === 'number' ? [{
+                        id: 'eth' as const,
+                        icon: 'air',
+                        title: 'Ethylene',
+                        value: data.ethyleneLevel,
+                        unit: 'ppm',
+                        // El umbral de etileno depende de la categoría y lo evalúa el Edge:
+                        // aquí se usa su clasificación (status) en lugar de un rango propio.
+                        status: this.fromEdge(data.status),
+                        rangeLabel: data.category ?? '',
+                        trend: [data.ethyleneLevel],
+                    }] : []),
                 ]);
                 this.loading.set(false);
             },
@@ -108,6 +134,18 @@ export class MonitoringView implements OnInit {
         if (v >= 8) return 'crit';
         if (v >= 6) return 'warn';
         return 'ok';
+    }
+
+    private fromEdge(status?: string): Status {
+        if (status === 'RED') return 'crit';
+        if (status === 'YELLOW') return 'warn';
+        return 'ok';
+    }
+
+    avgEthylene = computed(() => this.cards().find(c => c.id === 'eth')?.value ?? null);
+
+    metricTitle(id: MetricCard['id']): string {
+        return id === 'temp' ? 'monitoring.temperature' : id === 'hum' ? 'monitoring.humidity' : 'monitoring.ethylene';
     }
 
     private classifyHumidity(v: number): Status {
@@ -152,14 +190,14 @@ export class MonitoringView implements OnInit {
     }
 
     private downloadCsv(rows: MonitoringReading[]): void {
-        const header = ['recordedAt', 'temperature', 'humidity', 'status', 'category'];
+        const header = ['recordedAt', 'deviceId', 'temperature', 'humidity', 'ethyleneLevel', 'status', 'category'];
         const escape = (v: unknown) => {
             const s = v === null || v === undefined ? '' : String(v);
             return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
         };
         const lines = [
             header.join(','),
-            ...rows.map(r => [r.recordedAt, r.temperature, r.humidity, r.status ?? '', r.category ?? '']
+            ...rows.map(r => [r.recordedAt, r.deviceId ?? '', r.temperature, r.humidity, r.ethyleneLevel ?? '', r.status ?? '', r.category ?? '']
                 .map(escape).join(',')),
         ];
         const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });

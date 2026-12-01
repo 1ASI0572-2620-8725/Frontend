@@ -1,10 +1,17 @@
 <header class="topbar">
+  <button class="menu-btn icon-btn" type="button" (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen()" aria-controls="side-nav"
+          [attr.aria-label]="'app.menu' | translate">
+    <span class="fs-icon">{{ menuOpen() ? 'close' : 'menu' }}</span>
+  </button>
   <div class="brand">
     <div class="brand-icon">
       <span class="fs-icon fs-icon--fill">eco</span>
     </div>
     <span class="brand-name">FreshSense</span>
   </div>
+
+  <fs-global-search class="topbar-search"></fs-global-search>
 
   <nav class="top-actions">
     <div class="lang-toggle" (click)="toggleLang()" [title]="'app.language' | translate">
@@ -15,14 +22,15 @@
     </div>
     <a routerLink="/login" class="logout-btn">
       <span class="fs-icon fs-icon--sm">logout</span>
-      {{ 'app.logout' | translate }}
+      <span class="logout-label">{{ 'app.logout' | translate }}</span>
     </a>
   </nav>
 </header>
 
 <div class="shell">
-  <aside class="sidebar">
-    <nav class="side-nav">
+  <div class="sidebar-backdrop" *ngIf="menuOpen()" (click)="menuOpen.set(false)"></div>
+  <aside class="sidebar" [class.sidebar--open]="menuOpen()">
+    <nav class="side-nav" id="side-nav">
 
       <span class="nav-section">{{ 'nav.sections.overview' | translate }}</span>
 
@@ -90,3 +98,4 @@
 </div>
 
 <fs-toast></fs-toast>
+<fs-onboarding></fs-onboarding>

@@ -1,7 +1,7 @@
 {
   "home": {
     "heroTitle": "Hola {{name}}, ¡bienvenido/a a FreshSense!",
-    "subtitle": "Este es el resumen de frescura de tu inventario",
+    "subtitle": "Este es el resumen de frescura de tu inventario y tus cámaras",
     "freshness": "Nivel general de frescura",
     "foodAlt": "Comida",
     "na": "N/D",
@@ -21,7 +21,8 @@
       "ok": "Normal",
       "warn": "Advertencia",
       "crit": "Crítico",
-      "off": "Sin datos"
+      "off": "Sin datos",
+      "ethylene": "Etileno"
     },
     "alerts": {
       "recent": "Alertas Recientes",
@@ -41,7 +42,8 @@
     "logout": "Salir",
     "language": "Idioma",
     "save": "Guardar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "menu": "Menú"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -205,6 +207,11 @@
         "recipes.new": "Nuevas recetas",
         "achievements.unlocked": "Logros desbloqueados"
       }
+    },
+    "guide": {
+      "title": "Guía de uso",
+      "text": "Vuelve a ver la guía de primer ingreso sobre el monitoreo, las alertas y el inventario.",
+      "cta": "Ver la guía de nuevo"
     }
   },
   "achievements": {
@@ -229,7 +236,7 @@
   },
   "alerts": {
     "title": "Alertas",
-    "subtitle": "Alertas de temperatura y humedad de tus sensores",
+    "subtitle": "Alertas de inventario (productos por vencer) y de condiciones ambientales de tus sensores (temperatura, humedad y etileno)",
     "searchPlaceholder": "Buscar alertas…",
     "results": "{{count}} alertas",
     "filters": {
@@ -248,7 +255,8 @@
       "source": "Fuente",
       "severity": "Severidad",
       "status": "Estado",
-      "createdAt": "Última vez"
+      "createdAt": "Última vez",
+      "origin": "Origen"
     },
     "actions": {
       "mute": "Silenciar",
@@ -259,6 +267,20 @@
     "empty": {
       "title": "No se encontraron alertas",
       "hint": "Prueba cambiando el estado, el filtro de severidad o tu búsqueda."
+    },
+    "severity": {
+      "critical": "Crítica",
+      "warning": "Advertencia",
+      "info": "Informativa"
+    },
+    "origin": {
+      "sensor": "Sensor",
+      "inventory": "Inventario"
+    },
+    "stateLabel": {
+      "active": "Activa",
+      "muted": "Silenciada",
+      "resolved": "Resuelta"
     }
   },
   "billing": {
@@ -298,7 +320,7 @@
   },
   "inventory": {
     "title": "Inventario de Alimentos",
-    "subtitle": "Administra los productos guardados en tu refrigerador",
+    "subtitle": "Administra los insumos y la mercadería de tus cámaras de frío",
     "searchPlaceholder": "Buscar productos…",
     "results": "{{count}} productos",
     "add": {
@@ -364,7 +386,39 @@
       "empty": "No encontramos ese alimento en el catálogo.",
       "addManually": "Agregarlo manualmente",
       "pickedHint": "Cargado del catálogo: {{name}}. Ajusta la cantidad y guarda."
-    }
+    },
+    "states": {
+      "good": "Buen estado",
+      "regular": "Estado regular",
+      "bad": "Mal estado",
+      "noData": "Sin datos del sensor"
+    },
+    "expiryFilter": {
+      "label": "Vencimiento",
+      "all": "Todos",
+      "expired": "Vencidos",
+      "soon3": "Vencen en 3 días o menos",
+      "soon7": "Vencen en 7 días o menos",
+      "none": "Sin fecha"
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "expiry": "Vencimiento más próximo",
+      "name": "Nombre",
+      "quantity": "Mayor cantidad"
+    },
+    "clearFilters": "Quitar filtros",
+    "noMatches": {
+      "title": "Ningún producto cumple los filtros",
+      "hint": "Quita un filtro o cambia la búsqueda para ver más productos."
+    },
+    "badges": {
+      "expired": "Vencido",
+      "today": "Vence hoy",
+      "soon": "Próximo a vencer"
+    },
+    "alertsCount": "{{count}} alerta(s)",
+    "viewAlerts": "Ver alertas"
   },
   "reports": {
     "title": "Reportes",
@@ -395,6 +449,13 @@
       "add": "Agregado",
       "exportCsv": "Exportar CSV",
       "categoryPlaceholder": "Fruta, Carne, Lácteos…"
+    },
+    "topDiscarded": {
+      "title": "Productos más descartados",
+      "subtitle": "Ordenados por la cantidad descartada, para revisar compras y conservación",
+      "units": "{{n}} u. descartadas",
+      "times": "{{n}} vez/veces",
+      "empty": "Aún no hay descartes registrados."
     }
   },
   "recipes": {
@@ -435,20 +496,24 @@
     "temperature": "Temperatura",
     "humidity": "Humedad",
     "title": "Monitoreo de Alimentos",
-    "subtitle": "Lecturas de temperatura y humedad en tiempo real",
+    "subtitle": "Lecturas de temperatura, humedad y etileno en tiempo real",
     "status": {
       "healthy": "Todos los sensores en buen estado",
-      "offline": "Sensores sin conexión"
+      "offline": "Sensores sin conexión",
+      "warn": "Hay lecturas fuera del rango recomendado",
+      "crit": "Hay lecturas en estado crítico"
     },
     "lastSync": "Última sincronización hace {{minutes}} min",
     "kpi": {
       "avgHumidity": "Humedad prom.",
       "avgTemp": "Temp. prom.",
-      "status": "Estado del sistema"
+      "status": "Estado del sistema",
+      "ethylene": "Etileno"
     },
     "card": {
       "healthyRange": "Rango saludable",
-      "updated": "Actualizado"
+      "updated": "Actualizado",
+      "edgeThreshold": "Umbral según la categoría ({{category}}), evaluado por el Edge"
     },
     "history": {
       "title": "Historial",
@@ -467,7 +532,9 @@
       "freshness": "Frescura",
       "category": "Categoría",
       "recordedAt": "Fecha de lectura"
-    }
+    },
+    "ethylene": "Etileno",
+    "device": "Sensor"
   },
   "common": {
     "save": "Guardar",
@@ -505,6 +572,48 @@
       "empty": "No hay notificaciones.",
       "markRead": "Marcar como leída",
       "markAllRead": "Marcar todas como leídas"
+    }
+  },
+  "search": {
+    "aria": "Buscar en FreshSense",
+    "placeholder": "Buscar insumos, recetas o alertas…",
+    "minChars": "Escribe al menos {{n}} caracteres",
+    "empty": "No hay resultados para «{{q}}» en tu cuenta",
+    "groups": {
+      "products": "Inventario",
+      "recipes": "Recetas",
+      "alerts": "Alertas"
+    },
+    "qty": "{{n}} u.",
+    "expires": "vence"
+  },
+  "onboarding": {
+    "stepOf": "Paso {{n}} de {{total}}",
+    "skip": "Omitir guía",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "finish": "Empezar a usar FreshSense",
+    "steps": {
+      "welcome": {
+        "title": "Bienvenido a FreshSense",
+        "text": "Esta guía te muestra en un minuto cómo leer el estado de tus cámaras, atender una alerta y mantener tu inventario al día. Puedes volver a verla desde Configuración."
+      },
+      "monitoring": {
+        "title": "Revisa tus cámaras",
+        "text": "En Monitoreo ves la temperatura, la humedad y el etileno que envía cada sensor, con su estado en texto y color: Normal, Advertencia o Crítico. Cada lectura indica de qué sensor viene."
+      },
+      "alerts": {
+        "title": "Atiende las alertas",
+        "text": "En Alertas aparecen los avisos de sensor (frío, humedad o etileno) y de inventario (productos por vencer). Revisa el detalle, resuélvela cuando la atiendas o siléncialas si ya están controladas."
+      },
+      "inventory": {
+        "title": "Mantén el inventario al día",
+        "text": "En Inventario filtra por categoría o vencimiento para usar primero lo que vence antes. Abre un producto para registrar lo que se consume o se descarta; así el stock y los reportes quedan correctos."
+      },
+      "search": {
+        "title": "Encuentra todo rápido",
+        "text": "Usa el buscador de la barra superior para ubicar un insumo, una receta o una alerta desde cualquier pantalla."
+      }
     }
   }
 }

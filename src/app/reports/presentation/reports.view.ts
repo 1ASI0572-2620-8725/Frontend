@@ -88,6 +88,29 @@ export class ReportsView {
     history: HistoryEntry[] = [];
     filtered: HistoryEntry[] = [];
 
+    /** Validación (problema 4): productos más descartados, ordenados por cantidad. */
+    topDiscarded: { name: string; category: string; quantity: number; times: number }[] = [];
+    get maxDiscarded(): number {
+        return this.topDiscarded.length ? this.topDiscarded[0].quantity || 1 : 1;
+    }
+
+    private computeTopDiscarded(): void {
+        const map = new Map<string, { name: string; category: string; quantity: number; times: number }>();
+        this.history
+            .filter(e => this.isAction(e.action, 'discard'))
+            .forEach(e => {
+                const key = (e.productName ?? '').trim().toLowerCase();
+                if (!key) return;
+                const row = map.get(key) ?? { name: e.productName, category: e.category ?? '', quantity: 0, times: 0 };
+                row.quantity += e.quantity ?? 0;
+                row.times += 1;
+                map.set(key, row);
+            });
+        this.topDiscarded = Array.from(map.values())
+            .sort((a, b) => b.quantity - a.quantity || b.times - a.times)
+            .slice(0, 5);
+    }
+
     hFrom?: string;
     hTo?: string;
     hAction: '' | 'consume' | 'discard' | 'add' = '';
@@ -101,6 +124,7 @@ export class ReportsView {
                     this.history = data ?? [];
                     this.computeWeeklyWaste();
                     this.computeKpis();
+                    this.computeTopDiscarded();
                     this.applyHistoryFilters();
                 },
                 error: () => {
